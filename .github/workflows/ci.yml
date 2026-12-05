@@ -51,3 +51,28 @@ jobs:
             echo "✅ QC passed - no blocking errors"
           fi
 
+  validators-tests:
+    name: Validators & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install requirements and pytest
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Validate curated atlas
+        run: python scripts/validate_atlas.py curated
+
+      - name: Validate non-optical datasets
+        run: python scripts/qa/validate_non_optical.py
+
+      - name: Run tests
+        # "python -m pytest" puts the repo root on sys.path: the tests import scripts.*
+        run: python -m pytest -v -rs tests/test_optical_schema_v2_2.py tests/test_v2_installation.py
